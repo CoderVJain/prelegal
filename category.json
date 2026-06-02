@@ -1,0 +1,66 @@
+{
+  "license": "CC BY 4.0",
+  "source": "https://github.com/CommonPaper",
+  "templates": [
+    {
+      "name": "Mutual Non-Disclosure Agreement (Standard Terms)",
+      "description": "Standard Terms for a mutual NDA that lets each party disclose confidential information for a defined purpose; used together with the MNDA cover page.",
+      "file_name": "Mutual-NDA.md"
+    },
+    {
+      "name": "Mutual Non-Disclosure Agreement (Cover Page)",
+      "description": "Fillable cover page for the Mutual NDA that incorporates the Standard Terms by reference and captures the parties, purpose, and term.",
+      "file_name": "Mutual-NDA-coverpage.md"
+    },
+    {
+      "name": "Cloud Service Agreement",
+      "description": "Standard terms for providing access to a cloud (SaaS) service, including support, user accounts, data, security, and subscription terms.",
+      "file_name": "CSA.md"
+    },
+    {
+      "name": "Design Partner Agreement",
+      "description": "Agreement for early-access design partners who use a pre-release product and provide feedback to help the provider develop and improve it.",
+      "file_name": "design-partner-agreement.md"
+    },
+    {
+      "name": "Service Level Agreement",
+      "description": "Service level terms covering target uptime, how availability is calculated, downtime, and related remedies for a cloud service.",
+      "file_name": "sla.md"
+    },
+    {
+      "name": "Professional Services Agreement",
+      "description": "Standard terms for delivering professional services under statements of work (SOWs), including cooperation, change orders, and payment.",
+      "file_name": "psa.md"
+    },
+    {
+      "name": "Data Processing Agreement",
+      "description": "Data protection terms governing the processor/subprocessor relationship and the processing of personal data on behalf of a customer.",
+      "file_name": "DPA.md"
+    },
+    {
+      "name": "Software License Agreement",
+      "description": "Standard terms licensing installed software to a customer for permitted uses, including user accounts, feedback, and usage data.",
+      "file_name": "Software-License-Agreement.md"
+    },
+    {
+      "name": "Partnership Agreement",
+      "description": "Standard terms for a business partnership defining each party's obligations, feedback, payment, and taxes as detailed on the cover page.",
+      "file_name": "Partnership-Agreement.md"
+    },
+    {
+      "name": "Pilot Agreement",
+      "description": "Agreement for a time-limited pilot in which a customer accesses and evaluates a product for evaluation purposes.",
+      "file_name": "Pilot-Agreement.md"
+    },
+    {
+      "name": "Business Associate Agreement",
+      "description": "HIPAA business associate agreement governing a provider's use, disclosure, and safeguarding of protected health information (PHI).",
+      "file_name": "BAA.md"
+    },
+    {
+      "name": "AI Addendum",
+      "description": "Addendum supplementing an agreement for AI services, covering input/output rights, usage restrictions, and model training.",
+      "file_name": "AI-Addendum.md"
+    }
+  ]
+}
