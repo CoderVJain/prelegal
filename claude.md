@@ -53,3 +53,12 @@ Backend available at http://localhost:8000
 - Purple Secondary: `#753991` (submit buttons)
 - Dark Navy: `#032147` (headings)
 - Gray Text: `#888888`
+
+## Implementation status
+
+### PL-4 — V1 foundation (Done)
+- **Backend** (`backend/`, FastAPI + uv): serves the catalog/template APIs and the statically built frontend; SQLite recreated on startup; foundation tests.
+- **Frontend** (`frontend/`, Next.js static export): fake login (no auth yet), platform catalog, markdown editor with live preview, and a structured **Mutual NDA creator** (form + live preview + client-side PDF export).
+- **Mutual NDA editor**: brand-palette two-panel layout (form ~42% / live preview ~58%), responsive stacking on small screens.
+- **Scripts**: `scripts/start-windows.ps1` / `stop-windows.ps1`.
+- **Docker**: multi-stage `Dockerfile` (Node builds the static frontend, then a uv/FastAPI runtime serves it). Build `docker build -t prelegal .`, run `docker run -p 8000:8000 prelegal`, app at http://localhost:8000.
