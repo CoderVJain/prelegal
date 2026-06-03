@@ -14,7 +14,7 @@ import {
 function CoverField(props: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="mb-4">
-      <h3 className="text-sm font-bold text-slate-900">{props.label}</h3>
+      <h3 className="text-sm font-bold text-navy">{props.label}</h3>
       {props.hint ? (
         <p className="text-xs italic text-slate-500">{props.hint}</p>
       ) : null}
@@ -49,16 +49,16 @@ function SignatureColumn({ party, n }: { party: Party; n: number }) {
 
 export default function NdaPreview({ data }: { data: NdaFormData }) {
   return (
-    <article className="mx-auto max-w-[8.5in] bg-white px-10 py-12 font-serif text-slate-900 shadow-sm">
-      <h1 className="mb-1 text-center text-2xl font-bold">
+    <article className="mx-auto max-w-[8.5in] rounded-sm bg-white px-12 py-14 font-serif text-slate-900 shadow-md ring-1 ring-slate-200">
+      <h1 className="mb-1 text-center text-2xl font-bold text-navy">
         Mutual Non-Disclosure Agreement
       </h1>
-      <p className="mb-8 text-center text-xs text-slate-500">
+      <p className="mb-10 text-center text-xs uppercase tracking-widest text-brand-gray">
         Common Paper Standard Terms, Version 1.0
       </p>
 
       <section className="mb-10">
-        <h2 className="mb-3 border-b border-slate-200 pb-1 text-lg font-bold">
+        <h2 className="mb-4 border-b-2 border-brand-blue pb-1.5 text-lg font-bold text-navy">
           Cover Page
         </h2>
         <p className="mb-5 text-sm text-slate-700">
@@ -107,7 +107,7 @@ export default function NdaPreview({ data }: { data: NdaFormData }) {
       </section>
 
       <section>
-        <h2 className="mb-3 border-b border-slate-200 pb-1 text-lg font-bold">
+        <h2 className="mb-4 border-b-2 border-brand-blue pb-1.5 text-lg font-bold text-navy">
           Standard Terms
         </h2>
         <ol className="space-y-3">

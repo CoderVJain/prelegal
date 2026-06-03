@@ -12,9 +12,11 @@ interface NdaFormProps {
   onChange: (next: NdaFormData) => void;
 }
 
-const labelClass = "block text-sm font-medium text-slate-700 mb-1";
+const labelClass = "block text-sm font-medium text-navy mb-1.5";
 const inputClass =
-  "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900 placeholder:text-slate-400";
+  "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy shadow-sm outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/30 placeholder:text-slate-400";
+const sectionHeadingClass =
+  "text-xs font-bold uppercase tracking-wider text-brand-blue";
 
 function Field(props: {
   label: string;
@@ -46,9 +48,7 @@ function PartyFieldset(props: {
   const set = (patch: Partial<Party>) => onChange({ ...party, ...patch });
   return (
     <fieldset className="space-y-3">
-      <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-        {props.legend}
-      </legend>
+      <legend className={sectionHeadingClass}>{props.legend}</legend>
       <Field
         label="Company"
         value={party.company}
@@ -101,10 +101,8 @@ export default function NdaForm({ data, onChange }: NdaFormProps) {
         />
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Agreement details
-        </h2>
+      <section className="space-y-4 border-t border-slate-200 pt-7">
+        <h2 className={sectionHeadingClass}>Agreement details</h2>
         <label className="block">
           <span className={labelClass}>Purpose — how confidential information may be used</span>
           <textarea
@@ -121,17 +119,16 @@ export default function NdaForm({ data, onChange }: NdaFormProps) {
         />
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Term
-        </h2>
+      <section className="space-y-4 border-t border-slate-200 pt-7">
+        <h2 className={sectionHeadingClass}>Term</h2>
 
         <div className="space-y-2">
           <span className={labelClass}>MNDA term — how long this MNDA lasts</span>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-slate-700">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-navy">
             <label className="inline-flex items-center gap-2">
               <input
                 type="radio"
+                className="h-4 w-4 accent-brand-blue"
                 name="mndaTerm"
                 checked={data.mndaTerm.kind === "expires"}
                 onChange={() => setMndaTerm({ kind: "expires", years: 1 })}
@@ -155,6 +152,7 @@ export default function NdaForm({ data, onChange }: NdaFormProps) {
             <label className="inline-flex items-center gap-2">
               <input
                 type="radio"
+                className="h-4 w-4 accent-brand-blue"
                 name="mndaTerm"
                 checked={data.mndaTerm.kind === "untilTerminated"}
                 onChange={() => setMndaTerm({ kind: "untilTerminated" })}
@@ -168,10 +166,11 @@ export default function NdaForm({ data, onChange }: NdaFormProps) {
           <span className={labelClass}>
             Term of confidentiality — how long information stays protected
           </span>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-slate-700">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-navy">
             <label className="inline-flex items-center gap-2">
               <input
                 type="radio"
+                className="h-4 w-4 accent-brand-blue"
                 name="confidentialityTerm"
                 checked={data.confidentialityTerm.kind === "years"}
                 onChange={() => setConfidentiality({ kind: "years", years: 1 })}
@@ -199,6 +198,7 @@ export default function NdaForm({ data, onChange }: NdaFormProps) {
             <label className="inline-flex items-center gap-2">
               <input
                 type="radio"
+                className="h-4 w-4 accent-brand-blue"
                 name="confidentialityTerm"
                 checked={data.confidentialityTerm.kind === "perpetuity"}
                 onChange={() => setConfidentiality({ kind: "perpetuity" })}
@@ -209,10 +209,8 @@ export default function NdaForm({ data, onChange }: NdaFormProps) {
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Governing law &amp; jurisdiction
-        </h2>
+      <section className="space-y-4 border-t border-slate-200 pt-7">
+        <h2 className={sectionHeadingClass}>Governing law &amp; jurisdiction</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field
             label="Governing law (state)"

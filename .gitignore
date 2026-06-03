@@ -52,6 +52,9 @@ dmypy.json
 .ipynb_checkpoints/
 
 # ---------- Node / Next.js (frontend) ----------
+# The Python "lib/" rule above is unanchored and also matches frontend/lib;
+# keep the frontend source library tracked.
+!frontend/lib/
 node_modules/
 .pnp
 .pnp.js
