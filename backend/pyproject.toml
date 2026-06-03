@@ -5,6 +5,10 @@ description = "Prelegal V1 backend: FastAPI API plus static frontend host"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
+    "litellm>=1.87.0",
+    "pydantic>=2.13.4",
+    "python-dotenv>=1.2.2",
+    "truststore>=0.10.4",
     "uvicorn[standard]>=0.32",
 ]
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
-import NdaForm from "@/components/NdaForm";
+import NdaChat from "@/components/NdaChat";
 import NdaPreview from "@/components/NdaPreview";
 import { defaultFormData, type NdaFormData } from "@/lib/nda";
 
@@ -37,15 +37,15 @@ export default function NdaCreator() {
       </header>
 
       <main className="grid grid-cols-1 lg:min-h-0 lg:flex-1 lg:grid-cols-[42%_58%] lg:overflow-hidden">
-        {/* Left panel — form */}
-        <section className="border-slate-200 bg-white px-8 py-8 lg:overflow-y-auto lg:border-r">
-          <h2 className="mb-1 text-base font-bold uppercase tracking-wide text-navy">
-            Key information
+        {/* Left panel — AI chat */}
+        <section className="flex min-h-0 flex-col border-slate-200 bg-white px-8 py-8 lg:border-r">
+          <h2 className="text-base font-bold uppercase tracking-wide text-navy">
+            Chat with the assistant
           </h2>
-          <p className="mb-8 text-sm text-brand-gray">
-            These details populate the cover page of your agreement.
+          <p className="mb-6 text-sm text-brand-gray">
+            Answer a few questions and your agreement fills in on the right.
           </p>
-          <NdaForm data={data} onChange={setData} />
+          <NdaChat data={data} onChange={setData} />
         </section>
 
         {/* Right panel — live preview */}

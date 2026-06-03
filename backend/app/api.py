@@ -9,6 +9,8 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 
+from app.chat import ChatRequest, run_chat
+
 router = APIRouter(prefix="/api")
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -44,3 +46,14 @@ def template(file_name: str) -> dict[str, str]:
         raise HTTPException(status_code=404, detail="Unknown template")
     content = (TEMPLATES_DIR / file_name).read_text(encoding="utf-8")
     return {"file_name": file_name, "content": content}
+
+
+@router.post("/chat")
+def chat(request: ChatRequest) -> dict:
+    """Advance the drafting conversation and return updated NDA field values."""
+    try:
+        return run_chat(request)
+    except Exception as exc:  # surface upstream LLM failures as a gateway error
+        raise HTTPException(
+            status_code=502, detail="The AI service is unavailable right now."
+        ) from exc

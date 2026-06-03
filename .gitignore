@@ -111,3 +111,6 @@ desktop.ini
 # ---------- Logs ----------
 logs/
 *.log
+
+# ---------- Test artifacts ----------
+scripts/_shots/
