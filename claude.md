@@ -63,7 +63,7 @@ Backend available at http://localhost:8000
 - **Scripts**: `scripts/start-windows.ps1` / `stop-windows.ps1`.
 - **Docker**: multi-stage `Dockerfile` (Node builds the static frontend, then a uv/FastAPI runtime serves it). Build `docker build -t prelegal .`, run `docker run -p 8000:8000 prelegal`, app at http://localhost:8000.
 
-### PL-5 — AI chat for Mutual NDA (In progress, branch `pl-5-ai-chat`)
+### PL-5 — AI chat for Mutual NDA (Done, merged to `main` via PR #8; Jira PL-5 = Done)
 
 Done:
 - **Backend `POST /api/chat`** (`backend/app/chat.py`): LiteLLM with structured outputs; the model returns its next `reply` plus the full NDA field set, mapped back to the frontend `NdaFormData` shape. Stateless (frontend resends history + current data each turn).
@@ -74,7 +74,9 @@ Done:
 - **Graceful failure**: upstream LLM errors surface as a clean `502`, shown in chat as a friendly message.
 - **Frontend `NdaChat.tsx`** built: chat panel (replaces the form) on the left; `onChange` feeds shared `data` state in `NdaCreator.tsx`, driving both the live preview and PDF export.
 - **Tests**: `backend/tests/test_chat.py` — 4 mapping unit tests + 2 endpoint tests (200 success + 502 upstream-failure), all passing. Frontend builds clean (Next 16.2.7).
-- **End-to-end verified**: `frontend/shot.mjs` (Playwright) drives a real browser turn against a live backend + Groq; the chat turn reliably fills the preview (purpose, parties, MNDA/confidentiality terms, governing law/jurisdiction). Screenshot at `scripts/_shots/chat.png`.
+- **End-to-end verified**: `frontend/shot.mjs` (Playwright) drives a real browser turn against a live backend + Groq; the chat turn reliably fills the preview (purpose, parties, MNDA/confidentiality terms, governing law/jurisdiction). Screenshot at `scripts/_shots/chat.png` (gitignored).
+- **Shipped**: committed, merged to `main` via PR #8, and Jira PL-5 transitioned to Done.
 
-Left / remaining:
-- **Not yet**: commit, PR to `main`, and move Jira PL-5 to Done.
+Possible follow-ups (not in PL-5 scope):
+- The model sometimes picks "until terminated" over the suggested 1-year MNDA-term default; enforce strictly if desired.
+- Clause-level edits to the fixed Common Paper Standard Terms would need a new "Modifications" cover-page field (Common Paper model: overrides go on the cover page).
