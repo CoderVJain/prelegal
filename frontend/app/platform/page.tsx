@@ -54,7 +54,7 @@ export default function PlatformPage() {
       <main className="platform-body">
         <h1>Choose a document to draft</h1>
         <p className="lead">
-          Select a template to get started. Drafting is coming soon.
+          Select a template and the AI assistant will guide you through drafting it.
         </p>
 
         <div className="catalog-grid">

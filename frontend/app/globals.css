@@ -274,3 +274,68 @@ body {
     border-bottom: 1px solid #e3e8ef;
   }
 }
+
+/* ---- Standard Terms (template markdown rendered in the document preview) ---- */
+
+.standard-terms h1,
+.standard-terms h2,
+.standard-terms h3,
+.standard-terms h4 {
+  font-weight: 700;
+  color: var(--dark-navy);
+  margin: 1rem 0 0.5rem;
+}
+
+.standard-terms p {
+  margin-bottom: 0.75rem;
+}
+
+.standard-terms ol,
+.standard-terms ul {
+  margin: 0 0 0.75rem 1.5rem;
+  list-style-position: outside;
+}
+
+.standard-terms ol {
+  list-style-type: decimal;
+}
+
+.standard-terms li {
+  margin-bottom: 0.5rem;
+}
+
+.standard-terms a {
+  color: var(--blue-primary);
+  text-decoration: underline;
+}
+
+/* ---- Print to PDF: export only the document preview ---- */
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .print-document,
+  .print-document * {
+    visibility: visible;
+  }
+
+  .print-document {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none !important;
+  }
+
+  @page {
+    margin: 0.75in;
+  }
+}

@@ -7,6 +7,7 @@ fields are flattened here so the model reliably fills the two "term" choices;
 """
 
 import json
+import time
 from pathlib import Path
 
 import truststore
@@ -21,6 +22,14 @@ from litellm import completion  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 load_dotenv(ROOT / ".env")
+
+CATALOG_PATH = ROOT / "category.json"
+
+
+def catalog_names() -> list[str]:
+    """Document names offered by the platform, used to steer the assistant."""
+    templates = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))["templates"]
+    return [t["name"] for t in templates]
 
 # Groq serves Llama 3.3 70B at ~300 tokens/sec, so each turn returns in a few
 # seconds instead of the ~60s the prior OpenRouter free model took. Llama on Groq
@@ -37,34 +46,41 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     messages: list[Message]
     data: dict
+    doc_name: str = "Mutual Non-Disclosure Agreement"
 
 
 class Extraction(BaseModel):
-    """Flat mirror of the NDA fields plus the assistant's next chat message."""
+    """Flat mirror of the cover-page fields plus the assistant's next message.
 
-    reply: str
-    party1_company: str
-    party1_signatory_name: str
-    party1_title: str
-    party1_notice_address: str
-    party2_company: str
-    party2_signatory_name: str
-    party2_title: str
-    party2_notice_address: str
-    purpose: str
-    effective_date: str  # ISO yyyy-mm-dd, or "" if unknown
-    mnda_term_kind: str  # "expires" | "untilTerminated"
-    mnda_term_years: int
-    confidentiality_term_kind: str  # "years" | "perpetuity"
-    confidentiality_term_years: int
-    governing_law: str
-    jurisdiction: str
+    Every field is optional so the model only needs to emit what changed this
+    turn; ``to_form_data`` fills any gaps from the values already known. This
+    keeps the structured-output schema lenient (the provider rejects responses
+    that omit required properties).
+    """
+
+    reply: str = ""
+    party1_company: str = ""
+    party1_signatory_name: str = ""
+    party1_title: str = ""
+    party1_notice_address: str = ""
+    party2_company: str = ""
+    party2_signatory_name: str = ""
+    party2_title: str = ""
+    party2_notice_address: str = ""
+    purpose: str = ""
+    effective_date: str = ""  # ISO yyyy-mm-dd, or "" if unknown
+    mnda_term_kind: str = ""  # "expires" | "untilTerminated"
+    mnda_term_years: int = 0
+    confidentiality_term_kind: str = ""  # "years" | "perpetuity"
+    confidentiality_term_years: int = 0
+    governing_law: str = ""
+    jurisdiction: str = ""
 
 
 SYSTEM_PROMPT = """\
-You are a friendly legal assistant helping a user draft a Common Paper Mutual \
-Non-Disclosure Agreement (MNDA). Through natural conversation, gather what is \
-needed to fill these fields:
+You are a friendly legal assistant helping a user draft a {doc_name}. Every \
+agreement on this platform shares one Cover Page, so through natural \
+conversation gather what is needed to fill these fields:
 - Party 1 and Party 2: company name, signatory name, signatory title, notice \
 address (email or postal)
 - Purpose: how confidential information may be used
@@ -72,6 +88,14 @@ address (email or postal)
 - MNDA Term: either expires after a number of years, or continues until terminated
 - Term of Confidentiality: either a number of years, or in perpetuity
 - Governing law (US state) and Jurisdiction (city/county and state)
+
+This platform can only generate these documents:
+{catalog}
+If the user says they actually want a different kind of document, first check \
+this list. If it is one we offer, tell them they can pick it from the documents \
+page. If it is not on the list, briefly explain that we cannot generate that \
+document, name the closest option we do offer, and then continue helping with \
+the current {doc_name}.
 
 You lead the conversation. Do not wait for the user to decide what to provide \
 next; walk them through the document one step at a time and always ask for the \
@@ -102,8 +126,8 @@ Only change a field when the user gives new information.
 - When every field is filled, stop asking questions and let the user know they \
 can review the preview and download the PDF.
 
-Always return the full set of field values (carrying forward known ones) plus \
-your next chat message in `reply`.
+Always include a non-empty `reply` with your next chat message, plus any field \
+values you learned or changed this turn (unchanged fields may be omitted).
 
 Current known values (JSON):
 {data}
@@ -111,52 +135,98 @@ Current known values (JSON):
 
 
 def build_messages(req: ChatRequest) -> list[dict]:
-    system = SYSTEM_PROMPT.format(data=json.dumps(req.data, indent=2))
+    catalog = "\n".join(f"- {name}" for name in catalog_names())
+    system = SYSTEM_PROMPT.format(
+        doc_name=req.doc_name,
+        catalog=catalog,
+        data=json.dumps(req.data, indent=2),
+    )
     history = [{"role": m.role, "content": m.content} for m in req.messages]
     return [{"role": "system", "content": system}, *history]
 
 
-def to_form_data(e: Extraction) -> dict:
-    """Map the flat extraction back to the frontend's NdaFormData shape."""
+def _keep(new, old):
+    """Prefer a freshly extracted value, falling back to the prior one."""
+    return new if new not in ("", 0, None) else old
+
+
+def to_form_data(e: Extraction, prior: dict | None = None) -> dict:
+    """Map the flat extraction back to the frontend's NdaFormData shape, filling
+    any field the model omitted this turn from the previously known values."""
+    prior = prior or {}
+    p1 = prior.get("party1") or {}
+    p2 = prior.get("party2") or {}
+    prior_mnda = prior.get("mndaTerm") or {}
+    prior_conf = prior.get("confidentialityTerm") or {}
+
+    mnda_kind = _keep(e.mnda_term_kind, prior_mnda.get("kind", "expires"))
+    mnda_years = _keep(e.mnda_term_years, prior_mnda.get("years", 1))
     mnda_term = (
-        {"kind": "expires", "years": max(1, e.mnda_term_years)}
-        if e.mnda_term_kind == "expires"
-        else {"kind": "untilTerminated"}
+        {"kind": "untilTerminated"}
+        if mnda_kind == "untilTerminated"
+        else {"kind": "expires", "years": max(1, mnda_years)}
     )
+
+    conf_kind = _keep(e.confidentiality_term_kind, prior_conf.get("kind", "years"))
+    conf_years = _keep(e.confidentiality_term_years, prior_conf.get("years", 1))
     confidentiality_term = (
-        {"kind": "years", "years": max(1, e.confidentiality_term_years)}
-        if e.confidentiality_term_kind == "years"
-        else {"kind": "perpetuity"}
+        {"kind": "perpetuity"}
+        if conf_kind == "perpetuity"
+        else {"kind": "years", "years": max(1, conf_years)}
     )
+
     return {
         "party1": {
-            "company": e.party1_company,
-            "signatoryName": e.party1_signatory_name,
-            "title": e.party1_title,
-            "noticeAddress": e.party1_notice_address,
+            "company": _keep(e.party1_company, p1.get("company", "")),
+            "signatoryName": _keep(e.party1_signatory_name, p1.get("signatoryName", "")),
+            "title": _keep(e.party1_title, p1.get("title", "")),
+            "noticeAddress": _keep(e.party1_notice_address, p1.get("noticeAddress", "")),
         },
         "party2": {
-            "company": e.party2_company,
-            "signatoryName": e.party2_signatory_name,
-            "title": e.party2_title,
-            "noticeAddress": e.party2_notice_address,
+            "company": _keep(e.party2_company, p2.get("company", "")),
+            "signatoryName": _keep(e.party2_signatory_name, p2.get("signatoryName", "")),
+            "title": _keep(e.party2_title, p2.get("title", "")),
+            "noticeAddress": _keep(e.party2_notice_address, p2.get("noticeAddress", "")),
         },
-        "purpose": e.purpose,
-        "effectiveDate": e.effective_date,
+        "purpose": _keep(e.purpose, prior.get("purpose", "")),
+        "effectiveDate": _keep(e.effective_date, prior.get("effectiveDate", "")),
         "mndaTerm": mnda_term,
         "confidentialityTerm": confidentiality_term,
-        "governingLaw": e.governing_law,
-        "jurisdiction": e.jurisdiction,
+        "governingLaw": _keep(e.governing_law, prior.get("governingLaw", "")),
+        "jurisdiction": _keep(e.jurisdiction, prior.get("jurisdiction", "")),
     }
 
 
+# A non-strict json_schema lets the model return only the fields that changed
+# this turn. Passing the Pydantic class directly would make LiteLLM emit a strict
+# schema, which Groq rejects unless every property is present every turn.
+RESPONSE_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "extraction",
+        "schema": Extraction.model_json_schema(),
+        "strict": False,
+    },
+}
+
+
 def run_chat(req: ChatRequest) -> dict:
-    """Call the model and return ``{reply, data}`` for the frontend."""
-    response = completion(
-        model=MODEL,
-        messages=build_messages(req),
-        response_format=Extraction,
-        num_retries=2,
-    )
+    """Call the model and return ``{reply, data}`` for the frontend.
+
+    Retries once on a transient upstream error (Groq occasionally returns a
+    rate-limit or 5xx); a second failure propagates to the 502 handler.
+    """
+    messages = build_messages(req)
+    for attempt in range(2):
+        try:
+            response = completion(
+                model=MODEL, messages=messages, response_format=RESPONSE_FORMAT
+            )
+            break
+        except Exception:
+            if attempt == 1:
+                raise
+            time.sleep(0.5)
     extraction = Extraction.model_validate_json(response.choices[0].message.content)
-    return {"reply": extraction.reply, "data": to_form_data(extraction)}
+    reply = extraction.reply.strip() or "Got it. What would you like to fill in next?"
+    return {"reply": reply, "data": to_form_data(extraction, req.data)}

@@ -1,26 +1,26 @@
-# Mutual NDA Creator (PL-3)
+# Document Creator
 
-A small [Next.js](https://nextjs.org) web app that lets a user generate a Mutual
-Non-Disclosure Agreement. The user fills in the key terms, sees a live preview of
-the agreement, and downloads the completed document as a PDF.
+A small [Next.js](https://nextjs.org) web app that lets a user draft any of the
+platform's legal agreements through a guided AI chat. The same creator serves
+every catalog document: a shared Cover Page is filled in by chatting with the
+assistant, and the chosen document's Standard Terms are rendered alongside it.
 
-The agreement is based on the **Common Paper Mutual NDA (Version 1.0)**, which is
-free to use and modify under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The source template lives in this repository at `templates/Mutual-NDA.md`.
+The agreements are **Common Paper** templates, free to use and modify under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The source templates
+live in this repository under `templates/`.
 
 ## How it works
 
-- **Form** — collects the Cover Page key terms: both parties (company, signatory,
-  title, notice address), purpose, effective date, MNDA term, term of
-  confidentiality, governing law, and jurisdiction.
-- **Live preview** — renders the filled-in Cover Page followed by the full
-  Standard Terms, updating as you type.
-- **Download PDF** — generates a real, paginated PDF entirely in the browser via
-  [`@react-pdf/renderer`](https://react-pdf.org). No data is sent to a server.
-
-The document content and formatting helpers live in `lib/nda.ts` and are shared
-by both the on-screen preview (`components/NdaPreview.tsx`) and the PDF renderer
-(`components/NdaPdfDocument.tsx`) so the two never drift apart.
+- **AI chat** (`components/NdaChat.tsx`) — the assistant guides the user through
+  the Cover Page key terms: both parties (company, signatory, title, notice
+  address), purpose, effective date, term, term of confidentiality, governing
+  law, and jurisdiction. If the user asks for a document we do not offer, the
+  assistant explains and suggests the closest supported one.
+- **Live preview** (`components/NdaPreview.tsx`) — renders the filled-in Cover
+  Page followed by the selected document's Standard Terms (loaded from its
+  template), updating as you chat.
+- **Download PDF** — exports the live preview via the browser's print dialog
+  ("Save as PDF"), giving one faithful rendering for every document type.
 
 ## Getting started
 
