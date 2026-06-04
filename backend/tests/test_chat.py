@@ -113,6 +113,13 @@ def test_build_messages_uses_doc_name_and_lists_catalog():
     assert "cannot generate" in system  # the unsupported-document instruction
 
 
+def test_build_messages_includes_todays_date():
+    from datetime import date
+
+    system = build_messages(ChatRequest(messages=[], data={}))[0]["content"]
+    assert date.today().isoformat() in system
+
+
 def test_chat_request_defaults_to_the_nda():
     req = ChatRequest(messages=[], data={})
     assert req.doc_name == "Mutual Non-Disclosure Agreement"

@@ -8,6 +8,7 @@ fields are flattened here so the model reliably fills the two "term" choices;
 
 import json
 import time
+from datetime import date
 from pathlib import Path
 
 import truststore
@@ -117,10 +118,14 @@ name and title) at a time. Be concise, warm, and conversational.
 - Briefly note progress so the user knows where they are (for example, "Great, \
 that is both companies. Next, who will sign for Party 1, and what is their title?").
 - Write your reply using plain ASCII punctuation (straight quotes and simple hyphens).
+- Today's date is {today}. Whenever the user refers to "today", "now", or wants \
+the current date for the Effective Date, use {today}. Never guess or use a date \
+from a different year.
 - For the date, term, and governing-law fields, proactively suggest sensible \
-defaults (for example Delaware governing law with New Castle, Delaware \
-jurisdiction, a 1 year MNDA term, and a 2 year term of confidentiality). Fill the \
-default in, tell the user, and ask them to confirm or change it before moving on.
+defaults (for the Effective Date suggest today, {today}; Delaware governing law \
+with New Castle, Delaware jurisdiction; a 1 year MNDA term; and a 2 year term of \
+confidentiality). Fill the default in, tell the user, and ask them to confirm or \
+change it before moving on.
 - Carry forward every value the user already provided (given below as JSON). \
 Only change a field when the user gives new information.
 - When every field is filled, stop asking questions and let the user know they \
@@ -139,6 +144,7 @@ def build_messages(req: ChatRequest) -> list[dict]:
     system = SYSTEM_PROMPT.format(
         doc_name=req.doc_name,
         catalog=catalog,
+        today=date.today().isoformat(),
         data=json.dumps(req.data, indent=2),
     )
     history = [{"role": m.role, "content": m.content} for m in req.messages]
