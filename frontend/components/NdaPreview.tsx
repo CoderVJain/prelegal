@@ -62,8 +62,13 @@ export default function NdaPreview({ data, docName, standardTermsHtml }: NdaPrev
   return (
     <article className="print-document mx-auto max-w-[8.5in] rounded-sm bg-white px-12 py-14 font-serif text-slate-900 shadow-md ring-1 ring-slate-200">
       <h1 className="mb-1 text-center text-2xl font-bold text-navy">{docName}</h1>
-      <p className="mb-10 text-center text-xs uppercase tracking-widest text-brand-gray">
+      <p className="mb-6 text-center text-xs uppercase tracking-widest text-brand-gray">
         Common Paper Standard Terms
+      </p>
+
+      <p className="mb-10 rounded-md border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-navy">
+        Draft — for review only. This document is an AI-generated draft and is
+        not legal advice. Have it reviewed by a qualified attorney before signing.
       </p>
 
       <section className="mb-10">
