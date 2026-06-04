@@ -68,6 +68,63 @@ def test_build_messages_prepends_system_with_current_values():
     assert messages[1] == {"role": "user", "content": "Hi"}
 
 
+def test_to_form_data_carries_forward_prior_when_field_omitted():
+    prior = {
+        "party1": {"company": "Acme", "signatoryName": "Jane"},
+        "party2": {"company": "Beta"},
+        "purpose": "Existing purpose",
+        "governingLaw": "Delaware",
+    }
+    data = to_form_data(
+        _extraction(party1_company="", party2_company="", purpose="", governing_law=""),
+        prior,
+    )
+    assert data["party1"]["company"] == "Acme"
+    assert data["party2"]["company"] == "Beta"
+    assert data["purpose"] == "Existing purpose"
+    assert data["governingLaw"] == "Delaware"
+
+
+def test_run_chat_falls_back_when_reply_empty(monkeypatch):
+    import app.chat as chat
+
+    class FakeResp:
+        class choices:  # noqa: N801 - minimal stand-in for the SDK response
+            pass
+
+    message = type("Msg", (), {"content": '{"party1_company": "Acme"}'})()
+    FakeResp.choices = [type("Choice", (), {"message": message})()]
+    monkeypatch.setattr(chat, "completion", lambda **kwargs: FakeResp)
+
+    out = chat.run_chat(ChatRequest(messages=[], data={}))
+    assert out["reply"]  # non-empty fallback even though the model returned no reply
+    assert out["data"]["party1"]["company"] == "Acme"
+
+
+def test_build_messages_uses_doc_name_and_lists_catalog():
+    req = ChatRequest(
+        messages=[{"role": "user", "content": "Hi"}],
+        data={},
+        doc_name="Cloud Service Agreement",
+    )
+    system = build_messages(req)[0]["content"]
+    assert "Cloud Service Agreement" in system
+    assert "Pilot Agreement" in system  # a catalog entry, proving the list is injected
+    assert "cannot generate" in system  # the unsupported-document instruction
+
+
+def test_build_messages_includes_todays_date():
+    from datetime import date
+
+    system = build_messages(ChatRequest(messages=[], data={}))[0]["content"]
+    assert date.today().isoformat() in system
+
+
+def test_chat_request_defaults_to_the_nda():
+    req = ChatRequest(messages=[], data={})
+    assert req.doc_name == "Mutual Non-Disclosure Agreement"
+
+
 def test_chat_endpoint_returns_reply_and_data(monkeypatch):
     monkeypatch.setattr(
         api, "run_chat", lambda req: {"reply": "hello", "data": {"governingLaw": "Delaware"}}

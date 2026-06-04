@@ -1,19 +1,24 @@
 "use client";
 
-import { marked } from "marked";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import NdaCreator from "@/components/NdaCreator";
 
-/** Documents that have a dedicated structured editor instead of raw markdown. */
-const NDA_DOC = "Mutual-NDA.md";
+interface Template {
+  name: string;
+  file_name: string;
+}
+
+/** Trims the NDA's "(Standard Terms)" / "(Cover Page)" suffix for a clean title. */
+function displayName(name: string): string {
+  return name.replace(/\s*\((Standard Terms|Cover Page)\)$/, "");
+}
 
 /**
- * Markdown editor with live preview. The template to open is passed as a `doc`
- * query param (e.g. /editor/?doc=psa.md), which avoids dynamic routes under the
- * static export. Editing is local-only for now; saving arrives in a later
- * ticket.
+ * Document creator entry point. The template to draft is passed as a `doc`
+ * query param (e.g. /editor/?doc=CSA.md), which avoids dynamic routes under the
+ * static export. Every catalog document opens the same guided AI-chat creator.
  */
 function Editor() {
   const router = useRouter();
@@ -21,8 +26,7 @@ function Editor() {
   const doc = params.get("doc") ?? "";
 
   const [ready, setReady] = useState(false);
-  const [content, setContent] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [docName, setDocName] = useState<string | null>(null);
 
   useEffect(() => {
     if (sessionStorage.getItem("prelegal_signed_in") !== "true") {
@@ -34,43 +38,34 @@ function Editor() {
 
   useEffect(() => {
     if (!ready || !doc) return;
-    setLoading(true);
-    fetch(`/api/templates/${encodeURIComponent(doc)}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((body) => setContent(body.content))
-      .catch(() => setContent("# Template not found"))
-      .finally(() => setLoading(false));
+    fetch("/api/catalog")
+      .then((res) => res.json())
+      .then((templates: Template[]) => {
+        const match = templates.find((t) => t.file_name === doc);
+        setDocName(match ? displayName(match.name) : "");
+      })
+      .catch(() => setDocName(""));
   }, [ready, doc]);
 
-  const previewHtml = useMemo(() => marked.parse(content) as string, [content]);
+  if (!ready || docName === null) return null;
 
-  if (!ready) return null;
-
-  if (doc === NDA_DOC) return <NdaCreator />;
-
-  return (
-    <div className="platform">
-      <header className="topbar">
-        <Link href="/platform/" className="back-link">
-          &larr; Back to documents
-        </Link>
-        <span className="editor-doc">{doc}</span>
-      </header>
-
-      <div className="editor-split">
-        <textarea
-          className="editor-input"
-          value={loading ? "Loading..." : content}
-          onChange={(e) => setContent(e.target.value)}
-          spellCheck={false}
-        />
-        <div
-          className="editor-preview"
-          dangerouslySetInnerHTML={{ __html: previewHtml }}
-        />
+  if (!docName) {
+    return (
+      <div className="platform">
+        <header className="topbar">
+          <Link href="/platform/" className="back-link">
+            &larr; Back to documents
+          </Link>
+        </header>
+        <main className="platform-body">
+          <h1>Document not found</h1>
+          <p className="lead">Pick a document from the catalog to get started.</p>
+        </main>
       </div>
-    </div>
-  );
+    );
+  }
+
+  return <NdaCreator docFile={doc} docName={docName} />;
 }
 
 export default function EditorPage() {

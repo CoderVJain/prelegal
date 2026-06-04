@@ -9,7 +9,6 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@react-pdf/renderer": "4.5.1",
     "marked": "15.0.7",
     "next": "16.2.7",
     "react": "19.2.0",

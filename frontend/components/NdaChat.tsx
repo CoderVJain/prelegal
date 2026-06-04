@@ -8,14 +8,9 @@ interface ChatMessage {
   content: string;
 }
 
-const GREETING: ChatMessage = {
-  role: "assistant",
-  content:
-    "Hi! I'll help you put together a Mutual NDA. To start, who are the two companies entering into this agreement?",
-};
-
 interface NdaChatProps {
   data: NdaFormData;
+  docName: string;
   onChange: (next: NdaFormData) => void;
 }
 
@@ -24,8 +19,13 @@ interface NdaChatProps {
  * and the current field values to /api/chat; the assistant's reply is shown and
  * the returned field values drive the live preview.
  */
-export default function NdaChat({ data, onChange }: NdaChatProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
+export default function NdaChat({ data, docName, onChange }: NdaChatProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      role: "assistant",
+      content: `Hi! I'll help you put together a ${docName}. To start, who are the two companies entering into this agreement?`,
+    },
+  ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -45,7 +45,7 @@ export default function NdaChat({ data, onChange }: NdaChatProps) {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, data }),
+        body: JSON.stringify({ messages: next, data, doc_name: docName }),
       });
       if (!res.ok) throw new Error(`Chat failed: ${res.status}`);
       const body = await res.json();

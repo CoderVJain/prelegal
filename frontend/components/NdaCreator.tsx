@@ -1,18 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { marked } from "marked";
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
 import NdaChat from "@/components/NdaChat";
 import NdaPreview from "@/components/NdaPreview";
 import { defaultFormData, type NdaFormData } from "@/lib/nda";
 
+interface NdaCreatorProps {
+  docFile: string;
+  docName: string;
+}
+
+/** Drops a leading top-level heading so it does not duplicate the preview title. */
+function stripLeadingHeading(markdown: string): string {
+  return markdown.replace(/^\s*#\s.*\r?\n/, "");
+}
+
 /**
- * Mutual NDA Creator (from PL-3): fill in the key terms, preview the agreement
- * live, and download it as a PDF.
+ * Document creator: a guided AI chat fills the shared Cover Page on the left
+ * while the right panel previews the chosen document live. The same component
+ * serves every catalog document; only the Standard Terms (loaded from the
+ * document's template) differ.
  */
-export default function NdaCreator() {
+export default function NdaCreator({ docFile, docName }: NdaCreatorProps) {
   const [data, setData] = useState<NdaFormData>(defaultFormData);
+  const [terms, setTerms] = useState("");
+
+  useEffect(() => {
+    fetch(`/api/templates/${encodeURIComponent(docFile)}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((body) => setTerms(body.content))
+      .catch(() => setTerms("Standard Terms are unavailable."));
+  }, [docFile]);
+
+  const termsHtml = useMemo(
+    () => marked.parse(stripLeadingHeading(terms)) as string,
+    [terms],
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f5f7fa] text-navy lg:h-screen lg:min-h-0">
@@ -26,13 +52,14 @@ export default function NdaCreator() {
               &larr; Back to documents
             </Link>
             <h1 className="text-xl font-bold tracking-tight text-navy">
-              Mutual NDA Creator
+              {docName} Creator
             </h1>
             <p className="text-sm text-brand-gray">
-              Fill in the key terms, preview your agreement, and download it as a PDF.
+              Chat with the assistant, preview your agreement, and download it as
+              a PDF.
             </p>
           </div>
-          <DownloadPdfButton data={data} />
+          <DownloadPdfButton docName={docName} />
         </div>
       </header>
 
@@ -45,7 +72,7 @@ export default function NdaCreator() {
           <p className="mb-6 text-sm text-brand-gray">
             Answer a few questions and your agreement fills in on the right.
           </p>
-          <NdaChat data={data} onChange={setData} />
+          <NdaChat data={data} docName={docName} onChange={setData} />
         </section>
 
         {/* Right panel — live preview */}
@@ -56,10 +83,10 @@ export default function NdaCreator() {
             </h2>
             <span className="flex items-center gap-2 text-xs font-medium text-brand-gray">
               <span className="inline-block h-2 w-2 rounded-full bg-brand-blue" />
-              Live — updates as you type
+              Live — updates as you chat
             </span>
           </div>
-          <NdaPreview data={data} />
+          <NdaPreview data={data} docName={docName} standardTermsHtml={termsHtml} />
         </section>
       </main>
     </div>
